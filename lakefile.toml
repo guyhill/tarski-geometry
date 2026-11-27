@@ -1,0 +1,10 @@
+name = "tarski-geometry"
+version = "0.1.0"
+defaultTargets = ["tarski-geometry"]
+
+[[lean_lib]]
+name = "TarskiGeometry"
+
+[[lean_exe]]
+name = "tarski-geometry"
+root = "Main"
