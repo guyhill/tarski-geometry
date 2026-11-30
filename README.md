@@ -14,10 +14,10 @@ Informally, congruence of 4 points a, b, c and d, denoted as ab ≡ cd, means th
 
 In all there's 10 axioms and 1 axiom scheme:
 - Three axioms with the basic properties of congruence;
-- Two axioms with the basic properties of betweenness;
-- Two axioms that establish the existence of points and congruence relations;
-- Two axioms that define the number of dimensions of the system. One of them provides a lower boundary, the other provides an upper boundary. While axioms for any number of dimensions exist, we will use the ones for two dimensions;
+- One axiom with a basic property of betweenness;
+- Three axioms about basic geometric relations;
+- Two axioms that define the number of dimensions. One of them provides a lower bound, the other provides an upper bound. While axioms for any number of dimensions exist, we will use the ones for two dimensions;
 - One axiom that establishes that geometry is Euclidean (i.e., not curved). We will not deal with non-Euclidean geometry here;
-- One axiom scheme that establishes continuity. This one comes in two versions: the full version depends on set theory, while the restricted version only considers sets of points that can be described with first order logic. I have yet to encounter this axiom in my own reading of SST, so I don't know yet which version is required to prove Pythagoras.
+- One axiom scheme that establishes continuity. This one comes in two versions: the full version depends on set theory, while the restricted version only considers sets of points that can be described with first order logic. I have yet to encounter this axiom in my own reading of SST, so I don't know yet which version, if any, is required to prove Pythagoras.
 
 From these humble beginnings, all of geometry can be derived. It's by no means a trivial task, and I will be using the book Matamathematische Methoden in der Geometrie by Wolfram Schwabhäuser, Wanda Smielew and Alfred Tarski from 1983 as a guide. We will frequently refer to this book as SST in the code, after the initials of the authors. As an illustration of the size of this project: the formulation of Tarski's axioms starts on page 10 of the book, whereas the Pythagorean Theorem is Theorem 15.8 on page 162.

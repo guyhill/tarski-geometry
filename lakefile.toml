@@ -8,3 +8,7 @@ name = "TarskiGeometry"
 [[lean_exe]]
 name = "tarski-geometry"
 root = "Main"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
