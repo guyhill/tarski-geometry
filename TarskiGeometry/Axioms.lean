@@ -24,12 +24,11 @@ A1: ab ≡ ba                               Sometimes called reflexivity of cong
                                           misnomer, as true reflexivity of congruence reads ab ≡ ab
 A2: ab ≡ pq ∧ ab ≡ rs → pq ≡ rs           This has the same structure as Euclid's common notion 1:
                                           things which are equal to the same thing are also equal to one another.
-                                          It is also related to, but different from transitivity
 A3: ab ≡ cc → a = b                       The identity axiom for segment congruence
 
 Note: we will follow the convention of SST that any universal quantifiers (∀) of variables used in an axiom
-are left out in comments such as this one. So, e.g., A1 should be read as ∀a ∀b (ab ≡ ba). Of course, we
-will include all quantifiers in the code.
+are left out. So, e.g., A1 should be read as ∀a ∀b (ab ≡ ba). Of course, we will include all quantifiers
+in the code.
 -/
 
   cong_reversed: ∀ a b : P, cong a b  b a
@@ -55,16 +54,12 @@ A4: ∃x (Bqax ∧ ax ≡ bc)                   Axiom of segment construction. I
 A5: a ≠ b ∧ Babc ∧ Ba'b'c'                Five segment axiom. Informally it states that if two triangles
     ∧ ab ≡ a'b' ∧ bc ≡ b'c'               abd and a'b'd' are congruent, then points c, c' on ab and a'b'
     ∧ ad ≡ a'd' ∧ bd ≡ b'd'               that are at the same distance from b and b', respectively, are
-    → cd ≡ c'd'                           also at the same distance from d.
-A7: Bapc ∧ Bbqc → ∃x (Bpxb ∧ Bqxa)        Pasch's axiom. Informally it states that if line bp
-                                          intersects line qc externally (i.e., the intersection point
-                                          is on the line but not between q and c) and line ac internally
-                                          (i.e., the intersection point is between a and c), then it
-                                          must also intersect line qa internally. In other words: if bp
+    → cd ≡ c'd'                           also at the same distance from d and d'.
+A7: Bapc ∧ Bbqc → ∃x (Bpxb ∧ Bqxa)        Pasch's axiom. Informally it states that if bp
                                           intersects one side of triangle acq, it must also intersect a
                                           different side of that triangle.
                                           One can also interpret the axiom in terms of the line aq intersecting
-                                          the triangle bpc, as the axiom stays the same when you swap bp with aq.
+                                          the triangle bpc.
 -/
 
   segment_cons: ∀ a b c q : P, ∃ x : P, btwn q a x ∧ cong a x  b c
@@ -83,7 +78,7 @@ A8: ∃a ∃b ∃c (¬Babc ∧ ¬Bbca ∧ ¬Bcab)      Axiom of lower dimension.
                                           there are at least 2 dimensions. However, note that
                                           the axiom itself does not guarantee that a, b and c are different.
 A9: p ≠ q ∧ ap ≡ aq ∧ bp ≡ bq ∧ cp ≡ cq   Axiom of upper dimension. Informally this axiom states that
-    → Babc ∨ Bbca ∨ Bcab                  all points that are equidistant to p and q form a line.
+    → Babc ∨ Bbca ∨ Bcab                  all points that are equidistant to p and q form a straight line.
                                           This is true in 2 dimensions, but not in 3 dimensions or more.
 -/
 

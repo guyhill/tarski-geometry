@@ -73,7 +73,8 @@ theorem cong_comm_leftright {P: Type u} [Axioms P] (a b c d: P): cong a b  c d �
   exact h
 
 /-
-SST Theorem 2.8: (Congruence of null segments): aa ≡ bb
+SST Theorem 2.8: (Congruence of null segments):
+aa ≡ bb
 -/
 theorem null_segments {P: Type u} [Axioms P] (a b : P) : cong a a  b b := by
   have h : ∃ x, btwn b a x ∧ cong a x  b b := segment_cons a b b b
