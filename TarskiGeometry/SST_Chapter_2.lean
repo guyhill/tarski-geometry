@@ -73,6 +73,51 @@ theorem cong_comm_leftright {P: Type u} [Axioms P] (a b c d: P): cong a b  c d �
   exact h
 
 /-
+SST definition 2.6: (definition of line segments as pairs of points)
+
+TODO: They are ordered pairs of points now; they are defined as unordered pairs in the book
+-/
+def Seg (P : Type u) : Type u := P × P
+
+def cong_seg {P : Type u} [Axioms P] (lhs rhs : Seg P) : Prop :=
+  cong lhs.1 lhs.2 rhs.1 rhs.2
+
+/-
+SST 1.1: (notation of congruence)
+
+We only introduce it here, as Lean does not appear to have a syntax for introducing a
+4-way relation as an infix operator (meaning we cannot express ab ≡ cd in Lean without
+first defining a line segment as containing two points a and b)
+-/
+infix:50 " ≡ " => cong_seg
+
+/- SST Theorem 2.7 (congruence between line segments is an equivalence relation)
+We prove each of the properties of an equivalence relation separately.
+
+SST Theorem 2.7(i): Congruence between line segments is reflexive
+-/
+theorem cong_seg_rfl {P : Type u} [Axioms P] (a : Seg P): a ≡ a := by
+  rcases a with ⟨a1, a2⟩
+  exact cong_rfl a1 a2
+
+/-
+SST Theorem 2.7(ii): Congruence between line segments is symmetric
+-/
+theorem cong_seg_symm {P : Type u} [Axioms P] (a b : Seg P): a ≡ b → b ≡ a := by
+  rcases a with ⟨a1, a2⟩
+  rcases b with ⟨b1, b2⟩
+  exact cong_symm a1 a2  b1 b2
+
+/-
+SST Theorem 2.7(iii): Congruence between line segments is transitive
+-/
+theorem cong_seg_trans {P: Type u} [Axioms P] (a b c : Seg P): a ≡ b ∧ b ≡ c → a ≡ c := by
+  rcases a with ⟨a1, a2⟩
+  rcases b with ⟨b1, b2⟩
+  rcases c with ⟨c1, c2⟩
+  exact cong_trans a1 a2  b1 b2  c1 c2
+
+/-
 SST Theorem 2.8: (Congruence of null segments):
 aa ≡ bb
 -/
