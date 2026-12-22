@@ -131,31 +131,53 @@ theorem null_segments {P: Type u} [Axioms P] (a b : P) : cong a a  b b := by
   exact h2
 
 /-
-SST Theorem 2.11: (Combining adjacent, collinear segments):
+SST Definition 2.10: (Outer five-segment configuration)
+OFS (a  b  c  d ) : ↔ Babc ∧ Ba'b'c' ∧ ab ≡ a'b' ∧ bc ≡ b'c' ∧ ad ≡ a'd' ∧ bd ≡ b'd'
+    (a' b' c' d')
+
+Note 1: SST calls this AFS for Äussere Fünf-Strecken Konfiguration, but we will be using the
+English abbreviation exclusively.
+-/
+def OFS {P: Type u}[Axioms P] (a b c d  a' b' c' d' : P) :=
+  btwn a b c ∧ btwn a' b' c' ∧ cong a b  a' b' ∧ cong b c  b' c' ∧ cong a d  a' d' ∧ cong b d  b' d'
+
+/-
+SST Theorem 2.10: (Five-segment axiom in terms of AFS)
+OFS (a  b  c  d ) ∧ a ≠ b → cd ≡ c'd'
+    (a' b' c' d')
+-/
+theorem OFS_five_segment {P: Type u} [Axioms P] (a b c d a' b' c' d' : P) :
+  OFS a b c d a' b' c' d' ∧ a ≠ b → cong c d  c' d' := by
+
+  rintro ⟨h1, h2⟩
+  apply five_segment a b c d a' b' c' d'
+  constructor
+  · exact h2
+  · change OFS a b c d a' b' c' d'
+    exact h1
+
+/-
+SST Theorem 2.11: (Combining two segments into a longer segment)
 Babc ∧ Ba'b'c' ∧ ab ≡ a'b' ∧ bc ≡ b'c' → ac ≡ a'c'
 -/
 theorem combine_segments {P: Type u} [Axioms P] (a b c a' b' c' : P) :
   btwn a b c ∧ btwn a' b' c' ∧ cong a b  a' b' ∧ cong b c  b' c' → cong a c  a' c' := by
+
   rintro ⟨h1, h2, h3, h4⟩
-  by_cases hx: a = b
-  · have hx': a' = b' := by
+  have h5 : OFS a b c a a' b' c' a' := by
+    unfold OFS
+    exact ⟨h1, h2, h3, h4, null_segments a a', cong_comm_leftright a b a' b' h3⟩
+  by_cases h6: a = b
+  · have h6': a' = b' := by
       apply cong_ident a' b' a
       apply cong_symm
-      rw [← hx] at h3
+      rw(occs := .pos [2]) [h6]
       exact h3
-    rw [hx, hx']
+    rw[h6, h6']
     exact h4
-  · apply cong_comm_leftright c a  c' a'
-    apply five_segment a b c a  a' b' c' a'
-    repeat' constructor
-    · exact hx
-    · exact h1
-    · exact h2
-    · exact h3
-    · exact h4
-    . exact null_segments a a'
-    · apply cong_comm_leftright a b  a' b'
-      exact h3
+  · apply cong_comm_leftright
+    apply OFS_five_segment a b c a  a' b' c' a'
+    exact ⟨h5, h6⟩
 
 /-
 SST Theorem 2.12: (segment construction is unique):
