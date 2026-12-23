@@ -1,4 +1,7 @@
-import Mathlib.Tactic
+import Mathlib.Tactic.Contrapose
+import Mathlib.Algebra.Group.Int.Defs
+import Mathlib.Algebra.Group.Basic
+
 import TarskiGeometry.Axioms
 import TarskiGeometry.SST_Chapter_2
 
