@@ -1,24 +1,11 @@
-class Axioms(P : Type u) where
+import TarskiGeometry.Notation
+
 /-
-I. Relations
-
-Tarski's axioms involve two relations between points:
-
-Congruence     ab ≡ cd
-Betweenness    Babc
-
-Informally, congruence means that line segments ab and cd have the same length,
-while betweenness means that b is on line segment ac (possibly coinciding with a and / or c).
-
-Note that, contrary to most other texts on geometry, points are denoted by lowercase letters.
+SST 1.2 (Tarski's geometry axioms)
 -/
-
-  cong: P → P → P → P → Prop
-
-  btwn: P → P → P → Prop
-
+class Axioms(P : Type u) extends Relations P where
 /-
-II. Congruence axioms
+I. Congruence axioms
 
 A1: ab ≡ ba                               Sometimes called reflexivity of congruence, but that is a slight
                                           misnomer, as true reflexivity of congruence reads ab ≡ ab
@@ -31,22 +18,26 @@ are left out. So, e.g., A1 should be read as ∀a ∀b (ab ≡ ba). Of course, w
 in the code.
 -/
 
-  cong_reversed: ∀ a b : P, cong a b  b a
+  cong_reversed (a b : P):
+    (a, b) ≡ (b, a)
 
-  cong_euclidean: ∀ a b  p q  r s : P, (cong a b  p q ∧ cong a b  r s) → cong p q  r s
+  cong_euclidean {a b p q r s : P}:
+    (a, b) ≡ (p, q) ∧ (a, b) ≡ (r, s) → (p, q) ≡ (r, s)
 
-  cong_ident: ∀ a b c : P, cong a b  c c → a = b
+  cong_ident {a b c : P}:
+    (a, b) ≡ (c, c) → a = b
 
 /-
-III. Betweenness axiom
+II. Betweenness axiom
 
 A6: Baba → a = b                          Identity of betweenness
 -/
 
-  btwn_ident: ∀ a b : P, btwn a b a → a = b
+  btwn_ident {a b : P}:
+    btwn a b a → a = b
 
 /-
-IV. Geometric relations
+III. Geometric relations
 
 A4: ∃x (Bqax ∧ ax ≡ bc)                   Axiom of segment construction. Informally it states that
                                           there exists a point x that is the same distance from a as
@@ -62,16 +53,18 @@ A7: Bapc ∧ Bbqc → ∃x (Bpxb ∧ Bqxa)        Pasch's axiom. Informally it s
                                           the triangle bpc.
 -/
 
-  segment_cons: ∀ a b c q : P, ∃ x : P, btwn q a x ∧ cong a x  b c
+  segment_cons (a b c q : P):
+    ∃ x : P, btwn q a x ∧ (a, x) ≡ (b, c)
 
-  five_segment: ∀ a b c d a' b' c' d' : P,
-    a ≠ b ∧ btwn a b c ∧ btwn a' b' c' ∧ cong a b  a' b' ∧ cong b c  b' c' ∧ cong a d  a' d' ∧ cong b d  b' d'
-    → cong c d  c' d'
+  five_segment {a b c d a' b' c' d' : P}:
+    a ≠ b ∧ btwn a b c ∧ btwn a' b' c' ∧ (a, b) ≡ (a', b') ∧ (b, c) ≡ (b', c') ∧ (a, d) ≡ (a', d') ∧ (b, d) ≡ (b', d')
+    → (c, d) ≡ (c', d')
 
-  pasch: ∀ a b c p q : P, btwn a p c ∧ btwn b q c → ∃ x, btwn p x b ∧ btwn q x a
+  pasch {a b c p q : P}:
+    btwn a p c ∧ btwn b q c → ∃ x, btwn p x b ∧ btwn q x a
 
 /-
-V. Dimensions
+IV. Dimensions
 
 A8: ∃a ∃b ∃c (¬Babc ∧ ¬Bbca ∧ ¬Bcab)      Axiom of lower dimension. Informally the axiom posits that at least 3
                                           different points exist that are not on the same line, and hence that
@@ -82,9 +75,11 @@ A9: p ≠ q ∧ ap ≡ aq ∧ bp ≡ bq ∧ cp ≡ cq   Axiom of upper dimension
                                           This is true in 2 dimensions, but not in 3 dimensions or more.
 -/
 
-  lower_dimension: ∃ a b c : P, ¬(btwn a b c) ∧ ¬(btwn b c a) ∧ ¬(btwn c a b)
+  lower_dimension:
+    ∃ a b c : P, ¬(btwn a b c) ∧ ¬(btwn b c a) ∧ ¬(btwn c a b)
 
-  upper_dimension: ∀ p q a b c: P, p ≠ q ∧ cong a p  a q ∧ cong b p  b q ∧ cong c p  c q
+  upper_dimension {p q a b c: P}:
+    p ≠ q ∧ (a, p) ≡ (a, q) ∧ (b, p) ≡ (b, q) ∧ (c, p) ≡ (c, q)
     → btwn a b c ∨ btwn b c a ∨ btwn c a b
 
 /-
@@ -94,5 +89,9 @@ A10: Badt ∧ Bbdc ∧ a ≠ d                  I have no intuition for this one
      → ∃x ∃y (Babx ∧ Bacy ∧ Bxty)         the parallel axiom
 -/
 
-  euclid: ∀ a b c d t : P,
+  euclid {a b c d t : P}:
     btwn a d t ∧ btwn b d c ∧ a ≠ d → ∃ x y : P, btwn a b x ∧ btwn a c y ∧ btwn x t y
+
+namespace Axioms
+export Relations(cong btwn)
+end Axioms
