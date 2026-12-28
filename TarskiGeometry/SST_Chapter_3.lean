@@ -367,6 +367,13 @@ We define a helper function skip so that (a ∘ skip (l - 1)) starts at index l.
 def skip (n : Int) (i : Int) : Int :=
   i + n
 
+lemma skip_zero_id:
+  skip 0 = id := by
+
+  funext i
+  unfold skip
+  simp
+
 theorem btwn_gen_extra_endpoint_a {P: Type u}[Axioms P](n : Int) (a : Int → P) (l : Int):
   n ≥ 4 ∧ 1 ≤ l ∧ l < n - 1 →
     btwn_gen (n - 1) a ∧ btwn (a l) (a (n - 1)) (a n) → btwn_gen (n - l + 1) (a ∘ skip (l - 1)) := by
@@ -489,7 +496,6 @@ theorem extra_point_on_line {P: Type u}[Axioms P] : ∀ a b : P, ∃ c : P, btwn
       rw(occs := .pos [2])[h5]
       exact cong_symm h4
     exact h3 h2.right h1
-
 
 /-
 SST Theorem 3.17: (a line through a vertex and a side of a triangle contains a point in the interior)

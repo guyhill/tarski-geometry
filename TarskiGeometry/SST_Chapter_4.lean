@@ -394,9 +394,9 @@ SST Theorem 4.17 (a line that is equidistant to two given points on
 a ≠ b ∧ Col abc ∧ ap ≡ aq ∧ bp ≡ bq → cp ≡ cq
 -/
 theorem equidistant_line {P : Type u}[Axioms P] {a b c p q : P}:
-  a ≠ b → Col a b c → cong a p a q → cong b p b q → cong c p c q := by
+  a ≠ b ∧ Col a b c ∧ (a, p) ≡ (a, q) ∧ (b, p) ≡ (b, q) → (c, p) ≡ (c, q) := by
 
-  intro h1 h2 h3 h4
+  rintro ⟨h1, h2, h3, h4⟩
   have h5 : FS a b c p a b c q := by
     unfold FS
     exact ⟨h2, cong_polygon_rfl #v[a, b, c], h3, h4⟩
@@ -408,10 +408,10 @@ SST Theorem 4.18 (a point on a line is uniquely determined by its
 a ≠ b ∧ Col abc ∧ ac ≡ a'c' ∧ bc ≡ b'c' → c = c'
 -/
 theorem unique_point_on_line {P: Type u}[Axioms P] {a b c c' : P}:
-  a ≠ b → Col a b c → cong a c a c' → cong b c b c' → c = c' := by
+  a ≠ b ∧ Col a b c ∧ (a, c) ≡ (a, c') ∧ (b, c) ≡ (b, c') → c = c' := by
 
-  intro h1 h2 h3 h4
-  have h5 : cong c c c c' := equidistant_line h1 h2 h3 h4
+  rintro ⟨h1, h2, h3, h4⟩
+  have h5 : cong c c c c' := equidistant_line ⟨h1, h2, h3, h4⟩
   exact cong_ident (cong_symm h5)
 
 /-
@@ -419,16 +419,16 @@ SST Theorem 4.19 (relaxation of theorem 4.18 in case Bacb)
 Bacb ∧ ac ≡ ac' ∧ bc ≡ bc' → c = c'
 -/
 theorem unique_point_on_line_segment {P: Type u}[Axioms P] {a b c c' : P}:
-  btwn a c b → cong a c a c' → cong b c b c' → c = c' := by
+  btwn a c b ∧ (a, c) ≡ (a, c') ∧ (b, c) ≡ (b, c') → c = c' := by
 
-  intro h2 h3 h4
+  rintro ⟨h2, h3, h4⟩
   by_cases h1 : a ≠ b
   · have h2': Col a c b := by
       unfold Col
       left
       exact h2
     have h2'': Col a b c := col_swap_bc h2'
-    exact unique_point_on_line h1 h2'' h3 h4
+    exact unique_point_on_line ⟨h1, h2'', h3, h4⟩
   · have h5 : a = b := not_ne_iff.mp h1
     rw [h5] at h2
     have h6 : b = c := btwn_ident h2
