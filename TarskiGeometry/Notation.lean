@@ -135,3 +135,18 @@ FS (a  b  c  d ) :↔ Col a b c ∧ (abc) ≡ (a'b'c') ∧ ad ≡ a'd' ∧ bd �
 -/
 def FS {P: Type u}[Relations P] (a b c d  a' b' c' d' : P) :=
   Col a b c ∧ #v[a, b, c] ≡ #v[a', b', c'] ∧ (a, d) ≡ (a', d') ∧ (b, d) ≡ (b', d')
+
+/-
+SST Definition 5.4 (ordering of line segments)
+
+ab ≤ cd :↔ ∃y [Bcyd ∧ ab ≡ cy]
+ab ≥ cd :↔ cd ≤ ab
+-/
+def le_inner {P: Type u}[Relations P] (a b c d : P) : Prop :=
+  ∃y : P, btwn c y d ∧ (a, b) ≡ (c, y)
+
+def le_line_segment_inner {P: Type u}[Relations P] (a b : LineSegment P) : Prop :=
+  le_inner a.1 a.2 b.1 b.2
+
+instance {P: Type u} [Relations P]: LE (LineSegment P) where
+  le := le_line_segment_inner

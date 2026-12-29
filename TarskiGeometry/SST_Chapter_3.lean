@@ -4,7 +4,6 @@ import Mathlib.Tactic.Contrapose
 import Mathlib.Algebra.Group.Int.Defs
 import Mathlib.Algebra.Group.Basic
 
-import TarskiGeometry.Notation
 import TarskiGeometry.Axioms
 import TarskiGeometry.SST_Chapter_2
 
@@ -463,7 +462,9 @@ theorem btwn_gen_extra_endpoint_b  {P: Type u}[Axioms P](n : Int) (a : Int → P
 SST Theorem 3.13: There's at least two different points
 ∃a∃b (a ≠ b)
 -/
-theorem two_points {P: Type u}[Axioms P] : ∃ a b : P, a ≠ b := by
+theorem two_points {P: Type u}[Axioms P] :
+  ∃ a b : P, a ≠ b := by
+
   obtain ⟨a, b, c, h⟩ := (lower_dimension (P := P)) -- P := P means that the type P in the Axioms definition (left P) should
                                                    -- be the same as the P used in this theorem (right P). Lean cannot infer
                                                    -- this information (unlike in segment_cons) as lower_dimension
@@ -481,8 +482,9 @@ theorem two_points {P: Type u}[Axioms P] : ∃ a b : P, a ≠ b := by
 SST Theorem 3.14:
 ∃c (Babc ∧ b ≠ c)
 -/
-theorem extra_point_on_line {P: Type u}[Axioms P] : ∀ a b : P, ∃ c : P, btwn a b c ∧ b ≠ c := by
-  intro a b
+theorem extra_point_on_line {P: Type u}[Axioms P] (a b : P):
+  ∃ c : P, btwn a b c ∧ b ≠ c := by
+
   obtain ⟨u, v, h1⟩ := (two_points (P := P))
   obtain ⟨c, h2⟩ := segment_cons b u v a
   refine ⟨c, ?_⟩

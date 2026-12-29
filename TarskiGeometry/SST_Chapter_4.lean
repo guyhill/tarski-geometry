@@ -2,8 +2,6 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.NormNum
 
-
-import TarskiGeometry.Notation
 import TarskiGeometry.Axioms
 import TarskiGeometry.SST_Chapter_2
 import TarskiGeometry.SST_Chapter_3
@@ -154,9 +152,9 @@ SST Theorem 4.5 (copy a segment bc on the longer segment ac to a segment a'c' th
 Babc ∧ ac ≡ a'c' → ∃ b' (Ba'b'c' ∧ (abc) ≡ (a'b'c'))
 -/
 theorem copy_segment {P: Type u}[Axioms P] {a b c a' c' : P}:
-  btwn a b c → (a, c) ≡ (a', c') → ∃ b' : P, btwn a' b' c' ∧ #v[a, b, c] ≡ #v[a', b', c'] := by
+  btwn a b c ∧ (a, c) ≡ (a', c') → ∃ b' : P, btwn a' b' c' ∧ #v[a, b, c] ≡ #v[a', b', c'] := by
 
-  intro h1 h2
+  rintro ⟨h1, h2⟩
   obtain ⟨d', ⟨h3, h4⟩⟩ := extra_point_on_line c' a'
   obtain ⟨b',  ⟨h5, h6⟩⟩ := segment_cons a' a b d'
   obtain ⟨c'', ⟨h7, h8⟩⟩ := segment_cons b' b c d'
@@ -193,11 +191,11 @@ SST Theorem 4.6 (Betweenness is preserved between congruent line segments)
 Babc ∧ (abc) ≡ (a'b'c') → Ba'b'c'
 -/
 theorem preserve_betweenness {P: Type u} [Axioms P] {a b c a' b' c' : P}:
-  btwn a b c → #v[a, b, c] ≡ #v[a', b', c'] → btwn a' b' c' := by
+  btwn a b c ∧ #v[a, b, c] ≡ #v[a', b', c'] → btwn a' b' c' := by
 
-  intro h1 h2
+  rintro ⟨h1, h2⟩
   have h3 : (a, c) ≡ (a', c') := h2 (0 : Fin 3) (2 : Fin 3) (by omega)
-  obtain ⟨b'', ⟨h4, h5⟩⟩ := copy_segment h1 h3
+  obtain ⟨b'', ⟨h4, h5⟩⟩ := copy_segment ⟨h1, h3⟩
   have h6 : #v[a', b'', c'] ≡ #v[a', b', c'] := cong_polygon_trans ⟨cong_polygon_symm h5, h2⟩
   have h7: IFS a' b'' c' b'' a' b'' c' b' := by
     unfold IFS
@@ -301,15 +299,15 @@ theorem preserve_collinearity {P : Type u} [Axioms P] {a b c a' b' c' : P}:
   intro h1 h2
   rcases h1 with h3 | h4 | h5
   · left
-    exact preserve_betweenness h3 h2
+    exact preserve_betweenness ⟨h3, h2⟩
   · have h6 := triangle_rotate_left h2
     right
     left
-    exact preserve_betweenness h4 h6
+    exact preserve_betweenness ⟨h4, h6⟩
   · have h8 := triangle_rotate_right h2
     right
     right
-    exact preserve_betweenness h5 h8
+    exact preserve_betweenness ⟨h5, h8⟩
 
 /-
 SST Theorem 4.14 (construct congruent collinear segment from existing one)
@@ -336,15 +334,15 @@ lemma col_construct_abc {P: Type u}[Axioms P] {a b c a' b' : P}:
   exact ⟨c', h6⟩
 
 theorem col_construct {P: Type u}[Axioms P] {a b c a' b' : P}:
-  Col a b c → (a, b) ≡ (a', b') → ∃ c' : P, #v[a, b, c] ≡ #v[a', b', c'] := by
+  Col a b c ∧ (a, b) ≡ (a', b') → ∃ c' : P, #v[a, b, c] ≡ #v[a', b', c'] := by
 
-  intro h1 h2
+  rintro ⟨h1, h2⟩
   rcases h1 with h1a | h1b | h1c
   · exact col_construct_abc h1a h2
   · have h1b': btwn a c b := by
       apply btwn_reverse
       exact h1b
-    obtain ⟨c', ⟨h2, h3⟩⟩ := copy_segment h1b' h2
+    obtain ⟨c', ⟨h2, h3⟩⟩ := copy_segment ⟨h1b', h2⟩
     exact ⟨c', triangle_swap_bc h3⟩
   · have h1c': btwn b a c := by
       apply btwn_reverse
@@ -366,13 +364,13 @@ theorem FS_five_segment {P: Type u} [Axioms P] {a b c d a' b' c' d' : P}:
   unfold FS
   rintro ⟨h1, h2, h3, h4⟩  h5
   rcases h1 with h1a | h1b | h1c
-  · have h6a : btwn a' b' c' := preserve_betweenness h1a h2
+  · have h6a : btwn a' b' c' := preserve_betweenness ⟨h1a, h2⟩
     have h7a : OFS a b c d a' b' c' d' := by
       unfold OFS
       exact ⟨h1a, h6a, h2 0 1 (by omega), h2 1 2 (by omega), h3, h4⟩
     exact OFS_five_segment ⟨h7a, h5⟩
   · have h2b := triangle_rotate_left h2
-    have h6b : btwn b' c' a' := preserve_betweenness h1b h2b
+    have h6b : btwn b' c' a' := preserve_betweenness ⟨h1b, h2b⟩
     have h7b : IFS b c a d b' c' a' d' := by
       unfold IFS
       exact ⟨h1b, h6b, h2b 0 2 (by omega), h2b 1 2 (by omega), h4, h3⟩
@@ -381,7 +379,7 @@ theorem FS_five_segment {P: Type u} [Axioms P] {a b c d a' b' c' d' : P}:
       apply btwn_reverse
       exact h1c
     have h2c := triangle_swap_ab h2
-    have h6c : btwn b' a' c' := preserve_betweenness h1c' h2c
+    have h6c : btwn b' a' c' := preserve_betweenness ⟨h1c', h2c⟩
     have h7c : OFS b a c d b' a' c' d' := by
       unfold OFS
       exact ⟨h1c', h6c, h2c 0 1 (by omega), h2c 1 2 (by omega), h4, h3⟩

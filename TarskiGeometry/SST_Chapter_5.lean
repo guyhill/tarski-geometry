@@ -13,7 +13,7 @@ Note that the proof of this theorem is quite involved. In his original formulati
 of geometry, Tarski included the statement of this theorem as an axiom. It was
 eventually proved to follow from the other axioms.
 -/
-theorem btwn_fourpoints_4 {P: Type u}[Axioms P]{a b c d : P}:
+theorem btwn_fourpoints_4a {P: Type u}[Axioms P]{a b c d : P}:
   a ≠ b ∧ btwn a b c ∧ btwn a b d → btwn a c d ∨ btwn a d c := by
 
   rintro ⟨h1, h2, h3⟩
@@ -270,7 +270,225 @@ theorem btwn_fourpoints_4 {P: Type u}[Axioms P]{a b c d : P}:
   subst h54
   exact h6
 
+/-
+SST Theorem 5.2
+a ≠ b ∧ Babc ∧ Babd → Bbcd ∨ Bbdc
+-/
 theorem btwn_fourpoints_4b {P: Type u} [Axioms P] {a b c d : P}:
   a ≠ b ∧ btwn a b c ∧ btwn a b d → btwn b c d ∨ btwn b d c := by
 
   rintro ⟨h1, h2, h3⟩
+  have h4 : btwn a c d ∨ btwn a d c := btwn_fourpoints_4a ⟨h1, h2, h3⟩
+
+  rcases h4 with h7 | h8
+  · left
+    exact btwn_fourpoints_2a ⟨h2, h7⟩
+  · right
+    exact btwn_fourpoints_2a ⟨h3, h8⟩
+
+/-
+SST Theorem 5.3
+Babd ∧ Bacd → Babc ∧ Bacb
+-/
+theorem btwn_fourpoints_4c {P: Type u} [Axioms P] {a b c d : P}:
+  btwn a b d ∧ btwn a c d → btwn a b c ∨ btwn a c b := by
+
+  rintro ⟨h1, h2⟩
+  obtain ⟨p, ⟨h3, h4⟩⟩ := extra_point_on_line d a
+
+  have h5 : btwn p a b := btwn_fourpoints_1a ⟨btwn_reverse h3, h1⟩
+  have h6 : btwn p a c := btwn_fourpoints_1a ⟨btwn_reverse h3, h2⟩
+
+  exact btwn_fourpoints_4b ⟨Ne.symm h4, h5, h6⟩
+
+/-
+SST Theorem 5.5
+ab ≤ cd ↔ ∃x [Babx ∧ ax ≡ cd]
+-/
+theorem le_outer {P: Type u} [Axioms P] {a b c d : P}:
+  (a, b) ≤ (c, d) ↔ ∃x : P, btwn a b x ∧ (a, x) ≡ (c, d) := by
+
+  constructor
+  · intro h1
+    obtain ⟨y, ⟨h2, h3⟩⟩ := h1
+    have h4 : Col c y d := by
+      left
+      exact h2
+    obtain ⟨x, h5⟩ := col_construct ⟨h4, cong_symm h3⟩
+    have h6 := h5 0 2 (by omega)
+    have h7 := preserve_betweenness ⟨h2, h5⟩
+    exact ⟨x, h7, cong_symm h6⟩
+  · intro h1
+    obtain ⟨x, ⟨h2, h3⟩⟩ := h1
+    have h4 : Col a x b := by
+      apply col_swap_bc
+      left
+      exact h2
+    obtain ⟨y, h5⟩ := col_construct ⟨h4, h3⟩
+    have h6 := triangle_swap_bc h5
+    have h7 := h6 0 1 (by omega)
+    have h8 := preserve_betweenness ⟨h2, h6⟩
+    exact ⟨y, h8, h7⟩
+
+/-
+SST Theorem 5.6
+ab ≤ cd ∧ ab ≡ a'b' ∧ cd ≡ c'd' → a'b' ≤ c'd'
+-/
+theorem le_linesegments_preserved {P: Type u} [Axioms P] {a b c d a' b' c' d' : P}:
+  (a, b) ≤ (c, d) ∧ (a, b) ≡ (a', b') ∧ (c, d) ≡ (c', d') → (a', b') ≤ (c', d') := by
+
+  rintro ⟨h1, h2, h3⟩
+  obtain ⟨y, ⟨h4, h5⟩⟩ := h1
+  obtain ⟨x, ⟨h6, h7⟩⟩ := copy_segment ⟨h4, h3⟩
+  have h8 : (c, y) ≡ (c', x) := h7 0 1 (by omega)
+  have h9 : (a', b') ≡ (c', x) := cong_trans ⟨cong_trans ⟨(cong_symm h2), h5⟩, h8⟩
+  exact ⟨x, h6, h9⟩
+
+/-
+SST Theorem 5.7 (Reflexivity of ≤)
+ab ≤ ab
+-/
+theorem le_linesegments_rfl {P: Type u} [Axioms P] (a b : P):
+  (a, b) ≤ (a, b) := by
+
+  exact ⟨b, btwn_degen_right a b, cong_rfl a b⟩
+
+/-
+SST Theorem 5.8 (Transitivity of ≤)
+ab ≤ cd ∧ cd ≤ ef → ab ≤ ef
+-/
+theorem le_linesegments_trans {P: Type u} [Axioms P] {a b c d e f : P}:
+  (a, b) ≤ (c, d) ∧ (c, d) ≤ (e, f) → (a, b) ≤ (e, f) := by
+
+  rintro ⟨h1, h2⟩
+  obtain ⟨y1, ⟨h3, h4⟩⟩ := h1
+  obtain ⟨y2, ⟨h5, h6⟩⟩ := h2
+  obtain ⟨x, ⟨h7, h8⟩⟩ := copy_segment ⟨h3, h6⟩
+  have h9 : (c, y1) ≡ (e, x) := h8 0 1 (by omega)
+  have h10 : btwn e x f := btwn_fourpoints_2b ⟨h7, h5⟩
+  have h11 : (a, b) ≡ (e, x) := cong_trans ⟨h4, h9⟩
+  exact ⟨x, h10, h11⟩
+
+/-
+SST Theorem 5.9
+ab ≤ cd ∧ cd ≤ ab → ab ≡ cd
+
+TODO: simplify proof
+-/
+theorem le_linesegments_cong {P: Type u} [Axioms P] {a b c d : P}:
+  (a, b) ≤ (c, d) ∧ (c, d) ≤ (a, b) → (a, b) ≡ (c, d) := by
+
+  rintro ⟨h1, h2⟩
+  obtain ⟨y1, ⟨h3, h4⟩⟩ := h1
+  obtain ⟨y2, ⟨h5, h6⟩⟩ := h2
+  obtain ⟨x, ⟨h7, h8⟩⟩ := copy_segment ⟨h3, h6⟩
+  have h9 : (c, y1) ≡ (a, x) := h8 0 1 (by omega)
+  have h10 : (a, b) ≡ (a, x) := cong_trans ⟨h4, h9⟩
+
+  obtain ⟨q, ⟨h12, h13⟩⟩ := segment_cons a b a b
+  by_cases h14: q = a
+  · have h15 : a = b := by
+      rw [h14] at h13
+      exact Eq.symm (cong_ident (cong_symm h13))
+    have h16: btwn b y2 b := by
+      rw(occs := .pos [1]) [←h15]
+      exact h5
+    have h13 : b = y2 := btwn_ident h16
+    apply cong_symm
+    rw [h13]
+    exact h6
+  · have h15 : btwn q a x ∧ (a, x) ≡ (a, b) := by
+      have h1': btwn q a y2 := btwn_fourpoints_1a ⟨btwn_reverse h12, h5⟩
+      have h2': btwn q a x := btwn_fourpoints_1a ⟨h1', h7⟩
+      exact ⟨h2', cong_symm h10⟩
+    have h16 : btwn q a b ∧ (a, b) ≡ (a, b) := by
+      exact ⟨btwn_reverse h12, cong_rfl a b⟩
+    have h17 := segment_cons_unique a a b q h14
+    have h18 := h17.unique h15 h16
+    have h19 : btwn b y2 b := by
+      have h1': btwn x y2 b := btwn_fourpoints_2a ⟨h7, h5⟩
+      rw [h18] at h1'
+      exact h1'
+    have h20 : b = y2 := btwn_ident h19
+    apply cong_symm
+    rw [h20]
+    exact h6
+
+/-
+SST Theorem 5.10 (Connectivity of ≤)
+ab ≤ cd ∨ cd ≤ ab
+-/
+theorem le_linesegments_connected {P: Type u} [Axioms P] {a b c d : P}:
+  (a, b) ≤ (c, d) ∨ (c, d) ≤ (a, b) := by
+
+  obtain ⟨q, ⟨h1, h2⟩⟩ := extra_point_on_line d c
+  have h3 := btwn_reverse h1
+  obtain ⟨x, ⟨h4, h5⟩⟩ := segment_cons c a b q
+  have h6 : btwn q d x ∨ btwn q x d := btwn_fourpoints_4a ⟨Ne.symm h2, h3, h4⟩
+  rcases h6 with h7 | h8
+  · have h9 : btwn c d x := btwn_fourpoints_2a ⟨h3, h7⟩
+    right
+    exact le_outer.mpr ⟨x, h9, h5⟩
+  · have h9 : btwn c x d := btwn_fourpoints_2a ⟨h4, h8⟩
+    left
+    exact ⟨x, h9, cong_symm h5⟩
+
+/-
+SST Theorem 5.11 (null segments are minimal segments)
+aa ≤ cd
+-/
+theorem le_linesegments_minimal {P: Type u} [Axioms P] (a c d : P):
+  (a, a) ≤ (c, d) := by
+
+  exact le_outer.mpr (segment_cons a c d a)
+
+/-
+SST Theorem 5.12
+Col abc → [Babc ↔ ab ≤ ac ∧ bc ≤ ac]
+-/
+theorem col_btwn_le {P: Type u} [Axioms P] {a b c : P}:
+  Col a b c → (btwn a b c ↔ (a, b) ≤ (a, c) ∧ (b, c) ≤ (a, c)) := by
+
+  intro h1
+  constructor
+  · intro h2
+    have h3 : btwn a b c ∧ (a, b) ≡ (a, b) := ⟨h2, cong_rfl a b⟩
+    have h4 : btwn c b a ∧ (c, b) ≡ (c, b) := ⟨btwn_reverse h2, cong_rfl c b⟩
+    constructor
+    · exact ⟨b, h3⟩
+    · have h5 : (c, b) ≤ (c, a) := ⟨b, h4⟩
+      have h6 : (b, c) ≤ (a, c) := le_linesegments_preserved ⟨h5, cong_reversed c b, cong_reversed c a⟩
+      exact h6
+  · rintro ⟨h2, h3⟩
+    rcases h1 with h4 | h4 | h4
+    · exact h4
+    · by_cases h5 : a = b
+      · rw [h5]
+        exact btwn_degen_left b c
+      · apply btwn_reverse at h4
+        obtain ⟨q, ⟨h6, h7⟩⟩ := extra_point_on_line b a
+        apply btwn_reverse at h6
+        obtain ⟨x, ⟨h8, h9⟩⟩ := le_outer.mp h2
+        have h10 : btwn q a x ∧ (a, x) ≡ (a, c) :=
+          ⟨btwn_fourpoints_3b ⟨h6, h8, h5⟩, h9⟩
+        have h11 : btwn q a c ∧ (a, c) ≡ (a, c) :=
+          ⟨btwn_fourpoints_1a ⟨h6, h4⟩, cong_rfl a c⟩
+        have h12 := segment_cons_unique a a c q (Ne.symm h7)
+        have h13 : c = x := h12.unique h11 h10
+        rw [h13]
+        exact h8
+    · by_cases h5 : b = c
+      · rw [h5]
+        exact btwn_degen_right a c
+      · obtain ⟨q, ⟨h6, h7⟩⟩ := extra_point_on_line b c
+        apply btwn_reverse at h6
+        have h8 : (c, b) ≤ (c, a) := le_linesegments_preserved ⟨h3, cong_reversed b c, cong_reversed a c⟩
+        obtain ⟨x, ⟨h9, h10⟩⟩ := le_outer.mp h8
+        have h11 : btwn q c x ∧ (c, x) ≡ (c, a) :=
+          ⟨btwn_fourpoints_3b ⟨h6, h9, Ne.symm h5⟩, h10⟩
+        have h12 : btwn q c a ∧ (c, a) ≡ (c, a) :=
+          ⟨btwn_fourpoints_1a ⟨h6, h4⟩, cong_rfl c a⟩
+        have h13 := segment_cons_unique c c a q (Ne.symm h7)
+        have h14 : a = x := h13.unique h12 h11
+        rw [h14]
+        exact btwn_reverse h9

@@ -2,7 +2,6 @@ import Mathlib.Basic.ExistsUnique
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
-import TarskiGeometry.Notation
 import TarskiGeometry.Axioms
 
 open Axioms
