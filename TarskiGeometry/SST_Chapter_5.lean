@@ -10,7 +10,7 @@ SST Theorem 5.1
 a ≠ b ∧ Babc ∧ Babd → Bacd ∨ Badc
 
 Note that the proof of this theorem is quite involved. In his original formulation
-of geometry, Tarski included the statement of this theorem in the axioms. It was
+of geometry, Tarski included the statement of this theorem as an axiom. It was
 eventually proved to follow from the other axioms.
 -/
 theorem btwn_fourpoints_4 {P: Type u}[Axioms P]{a b c d : P}:
@@ -269,3 +269,8 @@ theorem btwn_fourpoints_4 {P: Type u}[Axioms P]{a b c d : P}:
   left
   subst h54
   exact h6
+
+theorem btwn_fourpoints_4b {P: Type u} [Axioms P] {a b c d : P}:
+  a ≠ b ∧ btwn a b c ∧ btwn a b d → btwn b c d ∨ btwn b d c := by
+
+  rintro ⟨h1, h2, h3⟩

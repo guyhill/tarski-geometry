@@ -41,7 +41,7 @@ theorem IFS_five_segment {P: Type u} [Axioms P] {a b c d a' b' c' d' : P}:
     have h12: OFS a c e d a' c' e' d' := by
       unfold OFS
       exact ⟨h8, h10, h3, cong_symm h11, h5, h6⟩
-    have h13: cong e d e' d' := by
+    have h13: (e, d) ≡ (e', d') := by
       apply OFS_five_segment
       exact ⟨h12, h7⟩
     have h14: OFS e c b d e' c' b' d' := by
@@ -89,7 +89,7 @@ theorem cong_polygon_symm {P: Type u}{n : Nat}[Axioms P] {a b : Polygon P n}:
   a ≡ b → b ≡ a := by
 
   intro h1 i j h2
-  have h3 : cong a[i] a[j] b[i] b[j] := h1 i j (by omega)
+  have h3 : (a[i], a[j]) ≡ (b[i], b[j]) := h1 i j (by omega)
   exact cong_symm h3
 
 theorem cong_polygon_trans {P: Type u}{n : Nat}[Axioms P] {a b c : Polygon P n}:
@@ -154,7 +154,7 @@ SST Theorem 4.5 (copy a segment bc on the longer segment ac to a segment a'c' th
 Babc ∧ ac ≡ a'c' → ∃ b' (Ba'b'c' ∧ (abc) ≡ (a'b'c'))
 -/
 theorem copy_segment {P: Type u}[Axioms P] {a b c a' c' : P}:
-  btwn a b c → cong a c a' c' → ∃ b' : P, btwn a' b' c' ∧ #v[a, b, c] ≡ #v[a', b', c'] := by
+  btwn a b c → (a, c) ≡ (a', c') → ∃ b' : P, btwn a' b' c' ∧ #v[a, b, c] ≡ #v[a', b', c'] := by
 
   intro h1 h2
   obtain ⟨d', ⟨h3, h4⟩⟩ := extra_point_on_line c' a'
@@ -164,11 +164,11 @@ theorem copy_segment {P: Type u}[Axioms P] {a b c a' c' : P}:
     exact btwn_fourpoints_2a ⟨h5, h7⟩
   have h10 : btwn d' a' c'' := by
     exact btwn_fourpoints_2b ⟨h5, h7⟩
-  have h11 : cong a c a' c'' := by
+  have h11 : (a, c) ≡ (a', c'') := by
     exact combine_segments ⟨h1, h9, cong_symm h6, cong_symm h8⟩
-  have h12 : btwn d' a' c'' ∧ cong a' c'' a c := ⟨h10, cong_symm h11⟩
-  have h13 : btwn d' a' c' ∧ cong a' c' a c := ⟨btwn_reverse h3, cong_symm h2⟩
-  have h14 : ∃! x, btwn d' a' x ∧ cong a' x a c := segment_cons_unique a' a c d' (Ne.symm h4)
+  have h12 : btwn d' a' c'' ∧ (a', c'') ≡ (a, c) := ⟨h10, cong_symm h11⟩
+  have h13 : btwn d' a' c' ∧ (a', c') ≡ (a, c) := ⟨btwn_reverse h3, cong_symm h2⟩
+  have h14 : ∃! x, btwn d' a' x ∧ (a', x) ≡ (a, c) := segment_cons_unique a' a c d' (Ne.symm h4)
   have h15 : c'' = c' := by
     exact h14.unique h12 h13
   have h16 : #v[a, b, c] ≡ #v[a', b', c'] := by
@@ -196,7 +196,7 @@ theorem preserve_betweenness {P: Type u} [Axioms P] {a b c a' b' c' : P}:
   btwn a b c → #v[a, b, c] ≡ #v[a', b', c'] → btwn a' b' c' := by
 
   intro h1 h2
-  have h3 : cong a c a' c' := h2 (0 : Fin 3) (2 : Fin 3) (by omega)
+  have h3 : (a, c) ≡ (a', c') := h2 (0 : Fin 3) (2 : Fin 3) (by omega)
   obtain ⟨b'', ⟨h4, h5⟩⟩ := copy_segment h1 h3
   have h6 : #v[a', b'', c'] ≡ #v[a', b', c'] := cong_polygon_trans ⟨cong_polygon_symm h5, h2⟩
   have h7: IFS a' b'' c' b'' a' b'' c' b' := by
@@ -209,7 +209,7 @@ theorem preserve_betweenness {P: Type u} [Axioms P] {a b c a' b' c' : P}:
     · exact h6 (0: Fin 3) (1: Fin 3) (by omega)
     · apply cong_comm_leftright
       exact h6 (1: Fin 3) (2: Fin 3) (by omega)
-  have h8: cong b'' b' b'' b'' := by
+  have h8: (b'', b') ≡ (b'', b'') := by
     apply cong_symm
     exact IFS_five_segment h7
   have h9: b'' = b' := by
@@ -319,14 +319,14 @@ We first prove the case for Babc in a lemma, as this result is re-used for Bbac
 in the theorem
 -/
 lemma col_construct_abc {P: Type u}[Axioms P] {a b c a' b' : P}:
-  btwn a b c → cong a b a' b' → ∃ c' : P,  #v[a, b, c] ≡ #v[a', b', c'] := by
+  btwn a b c → (a, b) ≡ (a', b') → ∃ c' : P,  #v[a, b, c] ≡ #v[a', b', c'] := by
 
   intro h1 h2
   obtain ⟨c', ⟨h3, h4⟩⟩ := segment_cons b' b c a'
-  have h4': cong b c b' c' := by
+  have h4': (b, c) ≡ (b', c') := by
     apply cong_symm
     exact h4
-  have h5 : cong a c a' c' := by
+  have h5 : (a, c) ≡ (a', c') := by
     exact combine_segments ⟨h1, h3, h2, h4'⟩
   have h6 : #v[a, b, c] ≡ #v[a', b', c'] := by
     intro i j h7
@@ -336,7 +336,7 @@ lemma col_construct_abc {P: Type u}[Axioms P] {a b c a' b' : P}:
   exact ⟨c', h6⟩
 
 theorem col_construct {P: Type u}[Axioms P] {a b c a' b' : P}:
-  Col a b c → cong a b a' b' → ∃ c' : P, #v[a, b, c] ≡ #v[a', b', c'] := by
+  Col a b c → (a, b) ≡ (a', b') → ∃ c' : P, #v[a, b, c] ≡ #v[a', b', c'] := by
 
   intro h1 h2
   rcases h1 with h1a | h1b | h1c
@@ -349,7 +349,7 @@ theorem col_construct {P: Type u}[Axioms P] {a b c a' b' : P}:
   · have h1c': btwn b a c := by
       apply btwn_reverse
       exact h1c
-    have h2': cong b a b' a' := by
+    have h2': (b, a) ≡ (b', a') := by
       apply cong_comm_leftright
       exact h2
     obtain ⟨c', h3⟩ := col_construct_abc h1c' h2'
@@ -361,7 +361,7 @@ FS (a  b  c  d ) ∧ a ≠ b → cd ≡ c'd'
    (a' b' c' d')
 -/
 theorem FS_five_segment {P: Type u} [Axioms P] {a b c d a' b' c' d' : P}:
-  FS a b c d a' b' c' d' → a ≠ b → cong c d c' d' := by
+  FS a b c d a' b' c' d' → a ≠ b → (c, d) ≡ (c', d') := by
 
   unfold FS
   rintro ⟨h1, h2, h3, h4⟩  h5
@@ -411,7 +411,7 @@ theorem unique_point_on_line {P: Type u}[Axioms P] {a b c c' : P}:
   a ≠ b ∧ Col a b c ∧ (a, c) ≡ (a, c') ∧ (b, c) ≡ (b, c') → c = c' := by
 
   rintro ⟨h1, h2, h3, h4⟩
-  have h5 : cong c c c c' := equidistant_line ⟨h1, h2, h3, h4⟩
+  have h5 : (c, c) ≡ (c, c') := equidistant_line ⟨h1, h2, h3, h4⟩
   exact cong_ident (cong_symm h5)
 
 /-
