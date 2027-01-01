@@ -1,6 +1,3 @@
-import TarskiGeometry.Axioms
-import TarskiGeometry.SST_Chapter_2
-import TarskiGeometry.SST_Chapter_3
 import TarskiGeometry.SST_Chapter_4
 
 open Axioms

@@ -211,5 +211,5 @@ def isIntersection {P: Type u} [Relations P] (A B : Set P) (x : P) : Prop :=
 SST Definition 6.27 (collinearity of n points)
 Col a₁...aₙ: ↔ ∃ A [Ln A ∧ (∀ i : ℕ, aᵢ ∈ A)]
 -/
-def Col_n {P: Type u} [Relations P] (a : Points P n) : Prop :=
+def Col_n {P: Type u} {n : Nat} [Relations P] (a : Points P n) : Prop :=
   ∃ A : Set P, isLine A ∧ (∀ i : Fin n, a[i] ∈ A)

@@ -2,8 +2,6 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.NormNum
 
-import TarskiGeometry.Axioms
-import TarskiGeometry.SST_Chapter_2
 import TarskiGeometry.SST_Chapter_3
 
 open Axioms
