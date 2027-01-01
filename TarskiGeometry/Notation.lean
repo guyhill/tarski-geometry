@@ -1,3 +1,5 @@
+import Mathlib.Data.Set.Basic
+
 /-
 SST 1.1 (Primitive relations)
 
@@ -65,6 +67,7 @@ SST Definition 4.4 (Congruence of polygons with n vertices)
 (a₁...aₙ) ≡ (b₁...bₙ): ↔ ∀ i, j ∈ ℕ, 1 ≤ i < j ≤ n, aᵢaⱼ ≡ bᵢbⱼ
 -/
 abbrev Polygon (P: Type u) (n : Nat) : Type u := Vector P n
+abbrev Points (P: Type u) (n : Nat) : Type u := Vector P n
 
 def cong_polygons{P: Type u} [Relations P] {n : Nat} (a b : Polygon P n): Prop :=
   ∀ i j : Fin n, i < j → (a[i], a[j]) ≡ (b[i], b[j])
@@ -150,3 +153,63 @@ def le_line_segment_inner {P: Type u}[Relations P] (a b : LineSegment P) : Prop 
 
 instance {P: Type u} [Relations P]: LE (LineSegment P) where
   le := le_line_segment_inner
+
+/-
+SST Definition 6.1 (same side relation)
+a ≅p b : ↔ a ≠ p ∧ b ≠ p ∧ [Bpab ∨ Bpba]
+-/
+def same_side {P: Type u} [Relations P] (p a b : P) : Prop :=
+  a ≠ p ∧ b ≠ p ∧ (btwn p a b ∨ btwn p b a)
+
+/-
+SST Definition 6.8a (rays as sets of points)
+H(pa) := {x | x ≅p a}
+
+In the code we will use Ray rather than H (which stands for "Halbgerade" or half line)
+-/
+def Ray {P: Type u} [Relations P] (p a : P) : Set P :=
+  {x | same_side p x a}
+
+/-
+SST Definition 6.8b (criterion for when a set is a ray)
+Hl K :↔ ∃p ∃a [a ≠ p ∧ K = H(pa)]
+
+In the code we will use "is", followed by the name of the definition of the type of
+set in question, for this type of criterion.
+-/
+def isRay {P: Type u} [Relations P] (S : Set P) : Prop :=
+  ∃ p a : P, a ≠ p ∧ S = Ray p a
+
+/-
+SST Definition 6.14a (lines as sets of points)
+L(pq) := {x | Col pqx}   (for p ≠ q)
+
+In the code we will use Line rather than L.
+
+TODO: Note that currently, Line is defined for p = q as well. This does not really break
+anything, except that Line p p is the entire space, as ∀x Col ppx. Should we change
+the definition in such a way that p = q results in error?
+-/
+def Line {P: Type u} [Relations P] (p q : P) : Set P :=
+  {x | Col p q x}
+
+/-
+SST Definition 6.14b (criterion for when a set is a line)
+Ln A :↔ ∃p ∃q [p ≠ q ∧ A = L(pq)]
+-/
+def isLine {P: Type u} [Relations P] (S : Set P) : Prop :=
+  ∃ p q : P, p ≠ q ∧ S = Line p q
+
+/-
+SST Definition 6.22 (intersection point between two lines)
+AB Is x : ↔ Ln A ∧ Ln B ∧ A ≠ B ∧ x ∈ A ∧ x ∈ B
+-/
+def isIntersection {P: Type u} [Relations P] (A B : Set P) (x : P) : Prop :=
+  isLine A ∧ isLine B ∧ A ≠ B ∧ x ∈ A ∧ x ∈ B
+
+/-
+SST Definition 6.27 (collinearity of n points)
+Col a₁...aₙ: ↔ ∃ A [Ln A ∧ (∀ i : ℕ, aᵢ ∈ A)]
+-/
+def Col_n {P: Type u} [Relations P] (a : Points P n) : Prop :=
+  ∃ A : Set P, isLine A ∧ (∀ i : Fin n, a[i] ∈ A)

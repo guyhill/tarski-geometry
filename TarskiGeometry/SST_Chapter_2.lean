@@ -149,6 +149,7 @@ q ≠ a → ∃!x (Bqax ∧ ax ≡ bc)
 -/
 theorem segment_cons_unique (a b c q : P) :
   q ≠ a → ∃! x : P, btwn q a x ∧ (a, x) ≡ (b, c) := by
+
   intro h
   obtain ⟨x, hx⟩ := segment_cons a b c q
   refine ⟨x, hx, ?_⟩

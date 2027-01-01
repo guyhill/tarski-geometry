@@ -372,8 +372,6 @@ theorem le_linesegments_trans {P: Type u} [Axioms P] {a b c d e f : P}:
 /-
 SST Theorem 5.9
 ab ≤ cd ∧ cd ≤ ab → ab ≡ cd
-
-TODO: simplify proof
 -/
 theorem le_linesegments_cong {P: Type u} [Axioms P] {a b c d : P}:
   (a, b) ≤ (c, d) ∧ (c, d) ≤ (a, b) → (a, b) ≡ (c, d) := by
@@ -385,34 +383,23 @@ theorem le_linesegments_cong {P: Type u} [Axioms P] {a b c d : P}:
   have h9 : (c, y1) ≡ (a, x) := h8 0 1 (by omega)
   have h10 : (a, b) ≡ (a, x) := cong_trans ⟨h4, h9⟩
 
-  obtain ⟨q, ⟨h12, h13⟩⟩ := segment_cons a b a b
-  by_cases h14: q = a
-  · have h15 : a = b := by
-      rw [h14] at h13
-      exact Eq.symm (cong_ident (cong_symm h13))
-    have h16: btwn b y2 b := by
-      rw(occs := .pos [1]) [←h15]
-      exact h5
-    have h13 : b = y2 := btwn_ident h16
-    apply cong_symm
-    rw [h13]
-    exact h6
-  · have h15 : btwn q a x ∧ (a, x) ≡ (a, b) := by
-      have h1': btwn q a y2 := btwn_fourpoints_1a ⟨btwn_reverse h12, h5⟩
-      have h2': btwn q a x := btwn_fourpoints_1a ⟨h1', h7⟩
-      exact ⟨h2', cong_symm h10⟩
-    have h16 : btwn q a b ∧ (a, b) ≡ (a, b) := by
-      exact ⟨btwn_reverse h12, cong_rfl a b⟩
-    have h17 := segment_cons_unique a a b q h14
-    have h18 := h17.unique h15 h16
-    have h19 : btwn b y2 b := by
-      have h1': btwn x y2 b := btwn_fourpoints_2a ⟨h7, h5⟩
-      rw [h18] at h1'
-      exact h1'
-    have h20 : b = y2 := btwn_ident h19
-    apply cong_symm
-    rw [h20]
-    exact h6
+  obtain ⟨q, ⟨h12, h13⟩⟩ := extra_point_on_line b a
+  have h15 : btwn q a x ∧ (a, x) ≡ (a, b) := by
+    have h1': btwn q a y2 := btwn_fourpoints_1a ⟨btwn_reverse h12, h5⟩
+    have h2': btwn q a x := btwn_fourpoints_1a ⟨h1', h7⟩
+    exact ⟨h2', cong_symm h10⟩
+  have h16 : btwn q a b ∧ (a, b) ≡ (a, b) := by
+    exact ⟨btwn_reverse h12, cong_rfl a b⟩
+  have h17 := segment_cons_unique a a b q (Ne.symm h13)
+  have h18 := h17.unique h15 h16
+  have h19 : btwn b y2 b := by
+    have h1': btwn x y2 b := btwn_fourpoints_2a ⟨h7, h5⟩
+    rw [h18] at h1'
+    exact h1'
+  have h20 : b = y2 := btwn_ident h19
+  apply cong_symm
+  rw [h20]
+  exact h6
 
 /-
 SST Theorem 5.10 (Connectivity of ≤)
